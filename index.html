@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Skills Inventory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lato', Arial, Helvetica, sans-serif;
+      color: #4d4d4f;
+      background: #fff;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    /* ── HEADER ─────────────────────────────────── */
+    .header-box {
+      display: flex;
+      border: 4px solid #005191;
+      border-radius: 3px;
+      margin-bottom: 26px;
+      overflow: hidden;
+      min-height: 72px;
+    }
+    .header-left {
+      background: #f7b926;
+      color: #000;
+      font-weight: bold;
+      font-size: 1.15em;
+      padding: 16px 36px 16px 18px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+      clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%);
+      min-width: 220px;
+    }
+    .header-right {
+      padding: 16px 18px;
+      font-size: 1.15em;
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+
+    /* ── INTRO ───────────────────────────────────── */
+    .intro p { margin: 10px 0; }
+
+    .scale-key {
+      background: #f4f4f4;
+      border-radius: 3px;
+      padding: 10px 16px;
+      margin: 12px 0;
+      font-size: 0.95em;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 22px;
+    }
+
+    /* ── SECTION HEADINGS ───────────────────────── */
+    .part-heading {
+      color: #005191;
+      font-size: 1.08em;
+      font-weight: bold;
+      border-bottom: 2px solid #005191;
+      padding-bottom: 5px;
+      margin: 28px 0 12px;
+    }
+
+    /* ── QUESTION ROWS ──────────────────────────── */
+    .question-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 6px;
+      border-bottom: 1px solid #f0f0f0;
+      border-radius: 3px;
+      transition: background 0.2s;
+    }
+    .question-row.unanswered {
+      background: #fff8e1;
+    }
+    .q-num {
+      color: #005191;
+      font-weight: bold;
+      min-width: 20px;
+      flex-shrink: 0;
+    }
+    .q-text { flex: 1; }
+
+    /* Styled radio chips */
+    .rating-group {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .rating-group input[type="radio"] { display: none; }
+    .rating-group label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border: 2px solid #c0c0c0;
+      border-radius: 50%;
+      font-size: 0.87em;
+      cursor: pointer;
+      color: #666;
+      transition: all 0.15s;
+      user-select: none;
+      font-weight: bold;
+    }
+    .rating-group input[type="radio"]:checked + label {
+      background: #102b4e;
+      border-color: #102b4e;
+      color: #fff;
+    }
+    .rating-group label:hover {
+      border-color: #005191;
+      color: #005191;
+    }
+
+    /* ── BUTTONS ────────────────────────────────── */
+    .submit-area {
+      margin-top: 28px;
+      text-align: center;
+    }
+    .btn {
+      border: none;
+      padding: 11px 32px;
+      font-size: 1em;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.15s;
+    }
+    .btn-primary { background: #102b4e; color: #fff; }
+    .btn-primary:hover { background: #1a3f6e; }
+    .btn-gold { background: #ec5c29; color: #fff; }
+    .btn-gold:hover { background: #d44e22; }
+    .btn-danger { background: #b52e2e; color: #fff; font-size: 0.85em; padding: 7px 16px; }
+    .btn-danger:hover { background: #952626; }
+
+    #error-msg {
+      color: #b52e2e;
+      font-weight: bold;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* ── RESULTS ────────────────────────────────── */
+    #results {
+      display: none;
+      margin-top: 32px;
+      padding: 22px 24px;
+      border: 2px solid #005191;
+      border-radius: 6px;
+      background: #f9fafb;
+    }
+    #results.visible { display: block; }
+
+    #results h3 {
+      color: #005191;
+      font-size: 1.08em;
+      border-bottom: 2px solid #005191;
+      padding-bottom: 5px;
+      margin-bottom: 18px;
+    }
+
+    .score-row { margin: 11px 0; }
+    .score-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.91em;
+      margin-bottom: 4px;
+    }
+    .score-track {
+      background: #ddd;
+      border-radius: 6px;
+      height: 14px;
+    }
+    .score-fill {
+      height: 14px;
+      border-radius: 6px;
+      background: #102b4e;
+      transition: width 0.7s ease;
+    }
+    .total-line {
+      text-align: right;
+      font-weight: bold;
+      color: #005191;
+      font-size: 1.05em;
+      margin-top: 16px;
+      border-top: 1px solid #ccc;
+      padding-top: 10px;
+    }
+    .results-actions {
+      text-align: center;
+      margin-top: 18px;
+    }
+
+    /* ── INTERPRETATION / SCORING ───────────────── */
+    .scoring-section { margin-top: 38px; }
+
+    .scoring-heading {
+      color: #aaa;
+      font-size: 1.08em;
+      font-weight: bold;
+      border-bottom: 2px solid #ccc;
+      padding-bottom: 5px;
+      margin: 0 0 12px;
+    }
+
+    .scoring-section p { margin: 10px 0; }
+
+    .scoring-section ul {
+      padding-left: 24px;
+      margin: 10px 0 16px;
+    }
+    .scoring-section ul li { margin: 4px 0; }
+
+    /* ── HISTORY ────────────────────────────────── */
+    .history-section { margin-top: 40px; }
+    .no-history { color: #888; font-size: 0.95em; font-style: italic; }
+
+    .attempt-card {
+      border: 1px solid #d4d4d4;
+      border-radius: 5px;
+      margin: 10px 0;
+      background: #fff;
+      overflow: hidden;
+    }
+    .attempt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      cursor: pointer;
+      user-select: none;
+      background: #f5f7fa;
+    }
+    .attempt-header:hover { background: #edf0f5; }
+    .attempt-title { font-weight: bold; color: #005191; }
+    .attempt-summary { color: #555; font-size: 0.92em; }
+    .toggle-icon { color: #888; margin-left: 8px; }
+
+    .attempt-detail {
+      display: none;
+      padding: 10px 16px 14px;
+      border-top: 1px solid #e0e0e0;
+    }
+    .attempt-detail.open { display: block; }
+
+    .mini-score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88em;
+      padding: 5px 0;
+      border-bottom: 1px solid #f0f0f0;
+      gap: 12px;
+    }
+    .mini-score-row:last-child { border-bottom: none; }
+    .mini-bar-track {
+      flex: 1;
+      background: #e0e0e0;
+      border-radius: 4px;
+      height: 8px;
+      max-width: 140px;
+    }
+    .mini-bar-fill {
+      height: 8px;
+      border-radius: 4px;
+      background: #102b4e;
+    }
+    .mini-score-val { color: #444; min-width: 70px; text-align: right; }
+
+    .history-footer { margin-top: 14px; }
+
+    /* ── RESPONSIVE ─────────────────────────────── */
+    @media (max-width: 580px) {
+      .question-row { flex-wrap: wrap; }
+      .rating-group { margin-left: 34px; }
+      .header-left { min-width: 150px; font-size: 1em; }
+      .header-right { font-size: 1em; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header-box">
+  <div class="header-left">College Success<br>Strategies</div>
+  <div class="header-right">Study Skills Inventory</div>
+</div>
+
+<!-- INTRODUCTION -->
+<div class="intro">
+  <p>This inventory is adapted from evidence-based learning science (Dunlosky et al., 2013) and from McGuire's work on metacognition and the study cycle (McGuire, 2018). Its purpose is not to grade you; it's to help you see which effective strategies you already use, which you use less, and where you might invest next.</p>
+  <p>For each statement, rate how often you currently do this, in a typical week when classes are in session:</p>
+  <div class="scale-key">
+    <span>1 = Almost never</span>
+    <span>2 = Rarely</span>
+    <span>3 = Sometimes</span>
+    <span>4 = Often</span>
+    <span>5 = Almost always</span>
+  </div>
+  <p>Be honest, not aspirational. You will use your pattern of scores to build a focused plan.</p>
+</div>
+
+<!-- SURVEY FORM -->
+<form id="survey-form" novalidate>
+  <div id="form-parts"></div>
+
+  <div class="submit-area">
+    <button type="submit" class="btn btn-primary">Calculate My Scores</button>
+    <div id="error-msg">Please answer all questions before submitting.</div>
+  </div>
+</form>
+
+<!-- RESULTS -->
+<div id="results">
+  <h3>Your Results</h3>
+  <div id="score-bars"></div>
+  <div class="total-line" id="total-line"></div>
+  <div class="results-actions">
+    <button class="btn btn-gold" onclick="resetForm()">Take Survey Again</button>
+  </div>
+</div>
+
+<!-- SCORING & INTERPRETATION -->
+<div class="scoring-section">
+  <div class="scoring-heading">Scoring</div>
+  <p>Add your scores for each part. Higher is better—but the most useful view is the pattern across parts. The maximum scores are:</p>
+  <ul>
+    <li>Part A (Planning and time): 20</li>
+    <li>Part B (Previewing and class): 15</li>
+    <li>Part C (Active engagement): 20</li>
+    <li>Part D (Retrieval and practice testing): 20</li>
+    <li>Part E (Mixing and spacing): 15</li>
+    <li>Part F (Metacognition and self-monitoring): 20</li>
+    <li>Part G (Help-seeking and resources): 20</li>
+    <li>Part H (Wellbeing as infrastructure): 20</li>
+  </ul>
+
+  <div class="part-heading">Interpreting your pattern</div>
+  <p>Parts D (Retrieval and practice testing) and E (Mixing and spacing) are the highest-leverage areas in the learning science literature. If those are your lowest scores, they're where a small investment will make the biggest difference. Many students score high on Parts B and C (showing up and engaging) but low on Part D (actively retrieving), which is one of the most common reasons study time doesn't convert into grades.</p>
+  <p>Parts F and G are infrastructure. Metacognition (Part F) is the skill of noticing how your own learning is going and adjusting; without it, you can't improve any of the other skills. Help-seeking (Part G) multiplies everything else—one office-hour visit can correct a misunderstanding that would otherwise eat a month.</p>
+  <p>Part H is not optional. A Scholar who scores 20 on Parts A through G and 5 on Part H is building a system that cannot last a semester.</p>
+</div>
+
+<!-- HISTORY -->
+<div class="history-section">
+  <div class="part-heading">Past Attempts</div>
+  <div id="history-list"></div>
+  <div class="history-footer" id="history-footer" style="display:none;">
+    <button class="btn btn-danger" onclick="clearHistory()">Clear All History</button>
+  </div>
+</div>
+
+<script>
+  const PARTS = [
+    {
+      id: 'A', name: 'Planning and time', max: 20,
+      questions: [
+        'I keep a semester- or term-view calendar that shows every test, paper, and project in each of my classes.',
+        'I keep a weekly calendar that shows when I\'ll actually study for each class.',
+        'I start major papers and projects at least a week before they\'re due.',
+        'I distribute my study time for a test across several days rather than cramming.'
+      ]
+    },
+    {
+      id: 'B', name: 'Previewing and class', max: 15,
+      questions: [
+        'Before class, I look over the reading or the slides so I know what the class will cover.',
+        'I attend class regularly and actively (taking notes, not just listening).',
+        'Within a day after class, I review and fill in gaps in my notes.'
+      ]
+    },
+    {
+      id: 'C', name: 'Active engagement', max: 20,
+      questions: [
+        'When I read, I paraphrase sections in my own words rather than only highlighting or underlining.',
+        'I ask myself questions as I read and try to answer them.',
+        'I connect new material to things I already know.',
+        'I draw diagrams, concept maps, or charts to see how ideas relate.'
+      ]
+    },
+    {
+      id: 'D', name: 'Retrieval and practice testing', max: 20,
+      questions: [
+        'I test myself on the material without looking at my notes or the book.',
+        'I work practice problems from scratch (not with the solutions visible).',
+        'I try to explain concepts out loud or to another person as if I were teaching them.',
+        'I rework problems or questions I\'ve gotten wrong until I can do them from memory.'
+      ]
+    },
+    {
+      id: 'E', name: 'Mixing and spacing', max: 15,
+      questions: [
+        'I mix different types of problems or topics in a single study session rather than doing all of one type at once.',
+        'I return to older material regularly, not only in the days before a test.',
+        'I spread study for a test across multiple sessions over several days.'
+      ]
+    },
+    {
+      id: 'F', name: 'Metacognition and self-monitoring', max: 20,
+      questions: [
+        'I can accurately predict how I will do on a test before taking it.',
+        'After a test, I analyze what I got wrong and change my approach.',
+        'I adjust my study strategy when a method isn\'t working.',
+        'I aim for the higher levels of Bloom\'s Taxonomy (applying, analyzing, evaluating, creating) when I study, not just remembering and understanding.'
+      ]
+    },
+    {
+      id: 'G', name: 'Help-seeking and resources', max: 20,
+      questions: [
+        'I attend office hours at least once during the semester in each course.',
+        'I use tutoring, writing center, or other academic support resources when I need them.',
+        'I study with other students (not just next to them).',
+        'I ask questions in class or after class when I don\'t understand something.'
+      ]
+    },
+    {
+      id: 'H', name: 'Wellbeing as infrastructure', max: 20,
+      questions: [
+        'I get 7–9 hours of sleep most nights, including before exams.',
+        'I eat regular meals during the school week.',
+        'I move my body (walking, exercise, sport, dance) on most days.',
+        'I have at least one strategy I use to manage stress that doesn\'t involve avoiding work.'
+      ]
+    }
+  ];
+
+  const LABELS = ['Almost never', 'Rarely', 'Sometimes', 'Often', 'Almost always'];
+
+  // Build form
+  const formParts = document.getElementById('form-parts');
+  PARTS.forEach(part => {
+    const heading = document.createElement('div');
+    heading.className = 'part-heading';
+    heading.textContent = `Part ${part.id}: ${part.name}`;
+    formParts.appendChild(heading);
+
+    part.questions.forEach((q, i) => {
+      const row = document.createElement('div');
+      row.className = 'question-row';
+      row.dataset.part = part.id;
+      row.dataset.qi = i;
+
+      const num = document.createElement('span');
+      num.className = 'q-num';
+      num.textContent = (i + 1) + '.';
+
+      const text = document.createElement('span');
+      text.className = 'q-text';
+      text.textContent = q;
+
+      const rg = document.createElement('div');
+      rg.className = 'rating-group';
+      rg.setAttribute('role', 'group');
+      rg.setAttribute('aria-label', `Rating for question ${i + 1}`);
+
+      for (let v = 1; v <= 5; v++) {
+        const name = `p${part.id}_q${i}`;
+        const id = `${name}_${v}`;
+        const inp = document.createElement('input');
+        inp.type = 'radio';
+        inp.name = name;
+        inp.id = id;
+        inp.value = v;
+
+        const lbl = document.createElement('label');
+        lbl.htmlFor = id;
+        lbl.textContent = v;
+        lbl.title = `${v} – ${LABELS[v - 1]}`;
+
+        rg.appendChild(inp);
+        rg.appendChild(lbl);
+      }
+
+      row.appendChild(num);
+      row.appendChild(text);
+      row.appendChild(rg);
+      formParts.appendChild(row);
+    });
+  });
+
+  // Submit handler
+  document.getElementById('survey-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    // Validate
+    let allAnswered = true;
+    document.querySelectorAll('.question-row').forEach(r => r.classList.remove('unanswered'));
+
+    PARTS.forEach(part => {
+      part.questions.forEach((_, i) => {
+        const checked = document.querySelector(`input[name="p${part.id}_q${i}"]:checked`);
+        if (!checked) {
+          allAnswered = false;
+          const row = document.querySelector(`.question-row[data-part="${part.id}"][data-qi="${i}"]`);
+          if (row) row.classList.add('unanswered');
+        }
+      });
+    });
+
+    if (!allAnswered) {
+      const errMsg = document.getElementById('error-msg');
+      errMsg.style.display = 'block';
+      const first = document.querySelector('.question-row.unanswered');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    document.getElementById('error-msg').style.display = 'none';
+
+    // Tally scores
+    const scores = {};
+    PARTS.forEach(part => {
+      let total = 0;
+      part.questions.forEach((_, i) => {
+        const checked = document.querySelector(`input[name="p${part.id}_q${i}"]:checked`);
+        total += parseInt(checked.value, 10);
+      });
+      scores[part.id] = total;
+    });
+
+    // Persist
+    const attempts = loadAttempts();
+    attempts.push({ ts: new Date().toISOString(), scores });
+    saveAttempts(attempts);
+
+    showResults(scores);
+    renderHistory();
+
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  function showResults(scores) {
+    const barsDiv = document.getElementById('score-bars');
+    barsDiv.innerHTML = '';
+    let grandTotal = 0, grandMax = 0;
+
+    PARTS.forEach(part => {
+      const s = scores[part.id];
+      const pct = Math.round((s / part.max) * 100);
+      grandTotal += s;
+      grandMax += part.max;
+
+      const row = document.createElement('div');
+      row.className = 'score-row';
+      row.innerHTML =
+        `<div class="score-label">
+          <span><strong>Part ${part.id}:</strong> ${part.name}</span>
+          <span>${s}&thinsp;/&thinsp;${part.max}&ensp;(${pct}%)</span>
+        </div>
+        <div class="score-track">
+          <div class="score-fill" style="width:0%"></div>
+        </div>`;
+      barsDiv.appendChild(row);
+
+      // animate bar after paint
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          row.querySelector('.score-fill').style.width = pct + '%';
+        });
+      });
+    });
+
+    const overallPct = Math.round((grandTotal / grandMax) * 100);
+    document.getElementById('total-line').textContent =
+      `Overall total: ${grandTotal} / ${grandMax} (${overallPct}%)`;
+
+    document.getElementById('results').classList.add('visible');
+  }
+
+  function resetForm() {
+    document.getElementById('survey-form').reset();
+    document.getElementById('results').classList.remove('visible');
+    document.querySelectorAll('.question-row').forEach(r => r.classList.remove('unanswered'));
+    document.getElementById('error-msg').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // LocalStorage helpers
+  function loadAttempts() {
+    try { return JSON.parse(localStorage.getItem('ssi_attempts') || '[]'); }
+    catch { return []; }
+  }
+  function saveAttempts(arr) {
+    localStorage.setItem('ssi_attempts', JSON.stringify(arr));
+  }
+
+  function renderHistory() {
+    const attempts = loadAttempts();
+    const list = document.getElementById('history-list');
+    const footer = document.getElementById('history-footer');
+
+    if (attempts.length === 0) {
+      list.innerHTML = '<p class="no-history">No attempts recorded yet.</p>';
+      footer.style.display = 'none';
+      return;
+    }
+
+    footer.style.display = 'block';
+    list.innerHTML = '';
+
+    // Newest first
+    [...attempts].reverse().forEach((attempt, revIdx) => {
+      const attemptNum = attempts.length - revIdx;
+      const date = new Date(attempt.ts);
+      const dateStr = date.toLocaleDateString('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric'
+      }) + ' at ' + date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+      let grandTotal = 0, grandMax = 0;
+      PARTS.forEach(p => { grandTotal += attempt.scores[p.id]; grandMax += p.max; });
+      const overallPct = Math.round((grandTotal / grandMax) * 100);
+
+      const card = document.createElement('div');
+      card.className = 'attempt-card';
+
+      const header = document.createElement('div');
+      header.className = 'attempt-header';
+      header.innerHTML =
+        `<span class="attempt-title">Attempt #${attemptNum}</span>
+        <span class="attempt-summary">
+          ${dateStr}&ensp;&bull;&ensp;${grandTotal}/${grandMax} (${overallPct}%)
+          <span class="toggle-icon">&#9660;</span>
+        </span>`;
+
+      const detail = document.createElement('div');
+      detail.className = 'attempt-detail';
+
+      PARTS.forEach(part => {
+        const s = attempt.scores[part.id];
+        const pct = Math.round((s / part.max) * 100);
+        const r = document.createElement('div');
+        r.className = 'mini-score-row';
+        r.innerHTML =
+          `<span>Part ${part.id}: ${part.name}</span>
+          <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+          <span class="mini-score-val">${s}/${part.max} (${pct}%)</span>`;
+        detail.appendChild(r);
+      });
+
+      header.addEventListener('click', () => {
+        const open = detail.classList.toggle('open');
+        header.querySelector('.toggle-icon').innerHTML = open ? '&#9650;' : '&#9660;';
+      });
+
+      card.appendChild(header);
+      card.appendChild(detail);
+      list.appendChild(card);
+    });
+  }
+
+  function clearHistory() {
+    if (confirm('Clear all saved attempt history? This cannot be undone.')) {
+      localStorage.removeItem('ssi_attempts');
+      renderHistory();
+    }
+  }
+
+  // Initial history render
+  renderHistory();
+</script>
+</body>
+</html>
